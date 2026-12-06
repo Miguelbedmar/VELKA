@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.KeyListener;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -24,18 +25,18 @@ public class JLabelFinJuego extends JLabel implements ActionListener {
         titulo = new JLabel("GRACIAS POR JUGAR A LA DEMO VELKA", SwingConstants.CENTER);
         titulo.setFont(new Font("Arial", Font.BOLD, 34));
         titulo.setForeground(Color.WHITE);
-        titulo.setBounds(100, 140, 600, 50);
+        titulo.setBounds(500, 200, 800, 50);
         add(titulo);
 
-        volverMenu = new JButton("Volver al Menú");
+        volverMenu = new JButton("VOLVER AL MENU");
         volverMenu.setFont(new Font("Arial", Font.BOLD, 18));
-        volverMenu.setBounds(230, 250, 150, 40);
+        volverMenu.setBounds(680, 300, 210, 45);
         volverMenu.addActionListener(this);
         add(volverMenu);
 
-        salir = new JButton("Salir");
+        salir = new JButton("SALIR");
         salir.setFont(new Font("Arial", Font.BOLD, 18));
-        salir.setBounds(410, 250, 150, 40);
+        salir.setBounds(920, 300, 200, 45);
         salir.addActionListener(this);
         add(salir);
     }
@@ -47,6 +48,10 @@ public class JLabelFinJuego extends JLabel implements ActionListener {
         } else if (e.getSource() == volverMenu) {
             JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(this);
             if (frame != null) {
+                for (KeyListener kl : frame.getKeyListeners()) {
+                    frame.removeKeyListener(kl);
+                }
+                frame.setSize(800, 800);
                 frame.setContentPane(new JpanelMenu());
                 frame.revalidate();
                 frame.repaint();

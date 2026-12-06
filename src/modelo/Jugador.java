@@ -16,7 +16,7 @@ public class Jugador extends Personaje implements Runnable {
     // ATRIBUTOS DEL JUGADOR
     private int vida;
     private int velocidad;
-    private boolean suelo;
+    private volatile boolean suelo;
     private boolean movimiento;
     private boolean movimientoDerecha;
     private boolean escalada;
@@ -37,7 +37,7 @@ public class Jugador extends Personaje implements Runnable {
     private int contadorFra;
     private String posturaActual;
 
-    private int velocidaCaida;
+    private volatile int velocidaCaida;
     private final int gravedad = 1;
 
     // ATRIBUTO ADICIONAL
@@ -133,13 +133,10 @@ public class Jugador extends Personaje implements Runnable {
             if (teclado != null && teclado.isIzquierdapress())
 
                 moverIzquierda();
-            if (teclado != null && teclado.isEscalapress())
-                escalada();
-            if (teclado != null && teclado.isArribapress() && posturaActual.equals("ESCALA"))
-                y -= velocidad;
+            if (teclado != null && teclado.isEscalapress()) escalada();
+            if (teclado != null && teclado.isArribapress() && posturaActual.equals("ESCALA")) y -= velocidad;
 
-            if (teclado != null && teclado.isAbajopress() && posturaActual.equals("ESCALA"))
-                y += velocidad;
+            if (teclado != null && teclado.isAbajopress() && posturaActual.equals("ESCALA")) y += velocidad;
 
             try {
                 Thread.sleep(16);
@@ -152,8 +149,7 @@ public class Jugador extends Personaje implements Runnable {
 
     @Override
     public void gravedad() { // El metodo graveda calcula a que velocidad cae el jugador de un altura
-        if (posturaActual.equals("ESCALA"))
-            return;
+        if (posturaActual.equals("ESCALA")) return;
         if (y > 800) {
             recibirdanio();
         }
@@ -195,8 +191,7 @@ public class Jugador extends Personaje implements Runnable {
     // METODO COLECCIONABLE
     public void recogerColeccionable() {
         for (Coleccionable c : juego.getColeccionable()) {
-            if (!c.isAdquirido() && Math.abs(x - c.getX()) < juego.getTilesi()
-                    && Math.abs(y - c.getY()) < juego.getTilesi()) {
+            if (!c.isAdquirido() && Math.abs(x - c.getX()) < juego.getTilesi() && Math.abs(y - c.getY()) < juego.getTilesi()) {
                 c.setAdquirido(true);
 
             }
@@ -226,9 +221,9 @@ public class Jugador extends Personaje implements Runnable {
         }
     }
 
-    public void salto() {
+    public synchronized void salto() {
 
-        if (suelo) {
+        if (suelo & velocidaCaida >= 0) {
             velocidaCaida = -28;
             suelo = false;
         }
@@ -270,16 +265,11 @@ public class Jugador extends Personaje implements Runnable {
     private void actualizarsprite() {
         String nuevaPostura;
 
-        if (!suelo)
-            nuevaPostura = "SALTO";
-        else if (movimiento)
-            nuevaPostura = "CORRER";
-        else if (danioRecibir)
-            nuevaPostura = "DANIO";
-        else if (entrarPorta)
-            nuevaPostura = "PORTA";
-        else
-            nuevaPostura = "IDLE";
+        if (!suelo) nuevaPostura = "SALTO";
+        else if (movimiento) nuevaPostura = "CORRER";
+        else if (danioRecibir) nuevaPostura = "DANIO";
+        else if (entrarPorta) nuevaPostura = "PORTA";
+        else nuevaPostura = "IDLE";
 
 
         if (!nuevaPostura.equals(posturaActual)) {
