@@ -14,9 +14,10 @@ public class Jugador extends Personaje implements Runnable {
     private final int altura = 64;
     private final int ancho = 48;
     // ATRIBUTOS DEL JUGADOR
-    private int vida;
+    private int muerte;
     private int velocidad;
     private volatile boolean suelo;
+    private volatile boolean juegoActivo = true;
     private boolean movimiento;
     private boolean movimientoDerecha;
     private boolean escalada;
@@ -48,7 +49,6 @@ public class Jugador extends Personaje implements Runnable {
     // CONSTRUCTOR JUGADOR.
     public Jugador(JPanell1Juego juego) throws IOException {
         this.juego = juego;
-        vida = 3;
         velocidad = 5;
         suelo = false;
         entrarPorta = false;
@@ -123,7 +123,7 @@ public class Jugador extends Personaje implements Runnable {
 
     @Override
     public void run() { // Ejecucion de hilos llamando al metodo gravedad
-        while (true) {
+        while (juegoActivo) {
             gravedad();
             recogerColeccionable();
             actualizarsprite();
@@ -159,6 +159,7 @@ public class Jugador extends Personaje implements Runnable {
 
         if (juego.finJuego(x, y + altura) || juego.finJuego(x + ancho - 1, y + altura)) {
             juego.mostrarFinalizacionJuego();
+            return;
         }
 
         if (juego.portalNext(x, y + altura) || juego.portalNext(x + ancho - 1, y + altura)) {
@@ -186,6 +187,10 @@ public class Jugador extends Personaje implements Runnable {
             suelo = false;
         }
 
+    }
+
+    public void detenerJuego() {
+        juegoActivo = false;
     }
 
     // METODO COLECCIONABLE
@@ -286,26 +291,20 @@ public class Jugador extends Personaje implements Runnable {
     }
 
     public void recibirdanio() {
-        vida--;
+        muerte++;
         x = 215; // Spawn del jugador
         y = 350;
         velocidaCaida = 0;
 
-        if (vida == 0) {
-            danioRecibir = false;
-            vida = 5;
-            x = 215;
-            y = 350;
 
-        }
     }
 
-    public int getVida() {
-        return vida;
+    public int getMuerte() {
+        return muerte;
     }
 
-    public void setVida(int vida) {
-        this.vida = vida;
+    public void setMuerte(int vida) {
+        this.muerte = vida;
     }
 
     public int getVelocidad() {

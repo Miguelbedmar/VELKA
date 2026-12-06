@@ -1,5 +1,6 @@
 package vista;
 
+import javax.swing.SwingUtilities;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -29,6 +30,7 @@ public class JPanell1Juego extends JPanel {
     private BufferedImage fondoJuego;
     // Variables de control
     private boolean juegoTerminado = false;
+
 
     // Constructor
     public JPanell1Juego() throws IOException {
@@ -269,31 +271,14 @@ public class JPanell1Juego extends JPanel {
 
     public boolean colisonde(int x, int y) {
 
-        int tilesi = mapaModelo.getTitleSi();
-        int col = (x + ancho) / tilesi;
-        int fisu = y / tilesi;
-        int fiinfe = (y + altura - 1) / tilesi;
-        int[][] room = mapaModelo.zonActual();
-
-        if (fisu >= 0 && fisu < room.length && fiinfe >= 0 && col >= 0 && col < room[fisu].length) {
-            return tile[room[fisu][col]].isColision() || tile[room[fiinfe][col]].isColision();
-
-        }
-
-        return false;
+        int bordeJuegoDer = x + ancho;
+        return tileSolido(bordeJuegoDer, y) || tileSolido(bordeJuegoDer, y + altura - 1);
     }
 
     public boolean colisonizq(int x, int y) {
-        int tilesi = mapaModelo.getTitleSi();
-        int col = x / tilesi;
-        int fisu = y / tilesi;
-        int fiinfe = (y + altura - 1) / tilesi;
-        int[][] room = mapaModelo.zonActual();
 
-        if (fisu >= 0 && fisu < room.length && fiinfe >= 0 && col >= 0 && col < room[fisu].length) {
-            return tile[room[fisu][col]].isColision() || tile[room[fiinfe][col]].isColision();
-        }
-        return false;
+
+        return tileSolido(x, y) || tileSolido(x, y + altura - 1);
     }
 
     // METODO DE DETECTAR TILE PARA ESCALAR.
@@ -333,11 +318,17 @@ public class JPanell1Juego extends JPanel {
 
     // Metodo para mostrarle al usuario que ha completado la demo
     public void mostrarFinalizacionJuego() {
+        if (juegoTerminado) return;
         juegoTerminado = true;
-        fin.setBounds(0, 0, getWidth(), getHeight());
-        fin.setVisible(true);
-        fin.repaint();
-        repaint();
+        jugador.detenerJuego();
+        SwingUtilities.invokeLater(() -> {
+            fin.setMuertes(jugador.getMuerte());
+            fin.setBounds(0, 0, getWidth(), getHeight());
+            fin.setVisible(true);
+            fin.repaint();
+            repaint();
+
+        });
     }
 
 

@@ -1,7 +1,6 @@
 package vista;
 
-import java.awt.Color;
-import java.awt.Font;
+import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyListener;
@@ -12,21 +11,27 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
 public class JLabelFinJuego extends JLabel implements ActionListener {
-
+    private JLabel lblMuertes;
     private JLabel titulo;
     private JButton volverMenu;
     private JButton salir;
 
     public JLabelFinJuego() {
         setLayout(null);
-        setOpaque(true);
+        setOpaque(false);
         setBackground(new Color(0, 0, 0, 200)); // Fondo negro semitransparente
 
         titulo = new JLabel("GRACIAS POR JUGAR A LA DEMO VELKA", SwingConstants.CENTER);
         titulo.setFont(new Font("Arial", Font.BOLD, 34));
         titulo.setForeground(Color.WHITE);
-        titulo.setBounds(500, 200, 800, 50);
         add(titulo);
+
+        lblMuertes = new JLabel("MUERTES : ", SwingConstants.CENTER);
+        lblMuertes.setFont(new Font("Arial", Font.BOLD, 14));
+        lblMuertes.setForeground(Color.WHITE);
+        lblMuertes.setBounds(500, 250, 150, 30);
+        lblMuertes.setForeground(new Color(255, 215, 0));
+        add(lblMuertes);
 
         volverMenu = new JButton("VOLVER AL MENU");
         volverMenu.setFont(new Font("Arial", Font.BOLD, 18));
@@ -41,14 +46,26 @@ public class JLabelFinJuego extends JLabel implements ActionListener {
         add(salir);
     }
 
+    public void setMuertes(int muerte) {
+        lblMuertes.setText("MUERTES" + " " + muerte);
+    }
+
     @Override
     public void setBounds(int x, int y, int width, int height) {
         super.setBounds(x, y, width, height);
-        if (titulo != null && volverMenu != null && salir != null) {
-            titulo.setBounds((width - 800) / 2, height / 3, 800, 50);
-            volverMenu.setBounds((width / 2) - 220, (height / 3) + 90, 210, 45);
-            salir.setBounds((width / 2) + 20, (height / 3) + 90, 200, 45);
+        if (titulo != null && volverMenu != null && salir != null && lblMuertes != null) {
+            lblMuertes.setBounds((width - 800) / 2, (height / 3)-10, 800, 30);
+            titulo.setBounds((width - 800) / 2, (height / 3) + 35, 800, 50);
+            volverMenu.setBounds((width / 2) - 220, (height / 3) + 115, 210, 45);
+            salir.setBounds((width / 2) + 20, (height / 3) + 115, 200, 45);
         }
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        g.setColor(new Color(0, 0, 0, 200));
+        g.fillRect(0, 0, getWidth(), getHeight());
+        super.paintComponent(g);
     }
 
     @Override
