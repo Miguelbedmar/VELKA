@@ -1,12 +1,12 @@
 package vista;
 
-import java.awt.Dimension;
-import java.awt.Graphics;
+import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.ArrayList;
 import javax.imageio.ImageIO;
 import javax.swing.JPanel;
+
 import controlador.TecladoControlador;
 import modelo.Coleccionable;
 import modelo.Jugador;
@@ -35,7 +35,7 @@ public class JPanell1Juego extends JPanel {
         setLayout(null);
         mapaModelo = new Map();
         fin = new JLabelFinJuego();
-        fin.setVisible(true);
+        fin.setVisible(false);
         add(fin);
         fondoJuego = ImageIO.read(getClass().getResource("/recursos/SPRITEMAPA/FONDOJUEGO.png"));
         tile = new Tile[12];
@@ -102,6 +102,42 @@ public class JPanell1Juego extends JPanel {
         tile[11] = new Tile(pinchounico, true, true);
     }
 
+    private void camara() {
+        int[][] zona = mapaModelo.zonActual();
+        int tilesi = mapaModelo.getTitleSi();
+
+        int maximaColumnas = 0;
+        for (int[] fila : zona) {
+            if (fila.length > maximaColumnas) {
+                maximaColumnas = fila.length;
+            }
+
+        }
+        int anchoMapa = maximaColumnas * tilesi;
+        int altoMapa = zona.length * tilesi;
+
+        camX = jugador.getX() + (ancho / 2) - (getWidth() / 2);
+        camY = jugador.getY() + (altura / 2) - (getHeight() / 2);
+
+
+        if (camX < 0) camX = 0;
+        if (camY < 0) camY = 0;
+
+
+        if (anchoMapa > getWidth()) {
+            if (camX > anchoMapa - getWidth()) camX = anchoMapa - getWidth();
+        } else {
+            camX = 0;
+        }
+        if (altoMapa > getHeight()) {
+            if (camY > altoMapa - getHeight()) camY = altoMapa - getHeight();
+
+        } else {
+            camY = 0;
+        }
+
+    }
+
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
@@ -110,6 +146,9 @@ public class JPanell1Juego extends JPanel {
         if (fondoJuego != null) {
             g.drawImage(fondoJuego, 0, 0, dimension.width, dimension.height, null);
         }
+        camara();
+        g.translate(-camX, -camY);
+
         int[][] zona = mapaModelo.zonActual();
         int tilesi = mapaModelo.getTitleSi();
 
@@ -144,7 +183,8 @@ public class JPanell1Juego extends JPanel {
             // volteado
 
         }
-        java.awt.Toolkit.getDefaultToolkit().sync();
+        g.translate(camX, camY);
+        Toolkit.getDefaultToolkit().sync();
 
     }
 

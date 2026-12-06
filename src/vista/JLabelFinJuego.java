@@ -42,6 +42,16 @@ public class JLabelFinJuego extends JLabel implements ActionListener {
     }
 
     @Override
+    public void setBounds(int x, int y, int width, int height) {
+        super.setBounds(x, y, width, height);
+        if (titulo != null && volverMenu != null && salir != null) {
+            titulo.setBounds((width - 800) / 2, height / 3, 800, 50);
+            volverMenu.setBounds((width / 2) - 220, (height / 3) + 90, 210, 45);
+            salir.setBounds((width / 2) + 20, (height / 3) + 90, 200, 45);
+        }
+    }
+
+    @Override
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() == salir) {
             System.exit(0);
