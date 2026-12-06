@@ -132,6 +132,10 @@ public class JpanelMenu extends JPanel implements ActionListener, MouseListener 
 
         }
         if (e.getSource() == controles) {
+            JFrame jframe = (JFrame) SwingUtilities.getWindowAncestor(this);
+            jframe.setContentPane(new JLabelControles());
+            jframe.revalidate();
+            jframe.repaint();
 
         }
         if (e.getSource() == salir) {
