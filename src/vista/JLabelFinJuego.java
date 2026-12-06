@@ -13,7 +13,7 @@ public class JLabelFinJuego extends JLabel implements ActionListener {
 	private GridLayout centrado;
 
 	public JLabelFinJuego() {
-		
+		setLayout(null);
 	}
 
 	@Override
